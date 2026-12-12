@@ -34,3 +34,24 @@ The checks follow the approach discussed by Lauren Tan and Matt Palmer in [their
 ## Credits
 
 Original game, story, puzzles, procedural geometry and synthesized score. [Art sources and prompts](assets/art.md) describe the title painting and botanical plates. The game uses Three.js and the Cormorant Garamond, Nunito Sans and Italianno fonts. The offline build includes their license notices.
+
+## Home lab
+
+The container serves the entire game on port 8080 as an unprivileged user. It needs no persistent storage or backend. A device opening a different URL will need an exported save to continue the same game.
+
+Build from this repository with Docker Compose on a Linux AMD64 or ARM64 host.
+
+```sh
+docker compose up -d --build
+```
+
+Open `http://YOUR-HOST:8080` in a browser. Set `LARKSPUR_PORT` to change the host port. Check `/healthz` for a plain-text health response.
+
+To run a prebuilt image without a registry login, download your architecture’s archive from the [release](https://github.com/ncecere/larkspur-house/releases/latest). Use `arm64` instead of `amd64` on a 64-bit ARM host.
+
+```sh
+docker load -i larkspur-house-linux-amd64.tar.gz
+docker run -d --name larkspur-house -p 8080:8080 --restart unless-stopped ghcr.io/ncecere/larkspur-house:1.0.0
+```
+
+The same version and `latest` are available through GitHub Container Registry to authenticated accounts with package access. The public release includes SHA-256 checksums.
