@@ -1,16 +1,18 @@
 # Larkspur House
 
-A first-person botanical mystery set on an English seaside estate. Follow Nell’s letters through six chapters, grow 18 fictional plants and discover the promise hidden in a sea chest. Six optional stained-glass puzzles unlock keepsakes. The game is designed for a leisurely evening, with no timers, penalties or sign-in.
+A first-person botanical mystery set on an English seaside estate. On the last day of her lighthouse watch, Nell sends Ada a sea chest with six locked drawers. Grow 18 fictional plants, follow 54 clues and use the flowers to open each drawer. Inside, six puzzles piece together their life on the coast. Six optional stained-glass puzzles unlock keepsakes and hang the finished glass in the estate. The game is designed for a leisurely evening, with no timers, penalties or sign-in.
 
 ![Larkspur House and its garden](assets/larkspur.webp)
 
 ## Play offline
 
-Download **Larkspur House.html** from the [latest release](https://github.com/ncecere/larkspur-house/releases/latest) and open it in a current browser with WebGL 2. All art, fonts, 3D models and music run locally. No server or internet connection is needed.
+Download **Larkspur-House.html** from the [latest release](https://github.com/ncecere/larkspur-house/releases/latest) and open it in a current browser with WebGL 2. All art, fonts, 3D models and music run locally. No server or internet connection is needed.
 
-Use WASD to walk, drag to look around, and select the gold diamonds to inspect things. You can also click the ground to walk, use the arrow keys to look and press E to interact. On touchscreens, use the movement buttons and drag to look. J opens the journal, M opens the map and Escape pauses. Find the golden seed packet in the Sun Court first.
+Use WASD to walk, drag to look around and select an object or its gold diamond to inspect it. You can also click the ground to walk, use the arrow keys to look and press E to interact. On touchscreens, use the movement buttons and drag to look. J opens the journal, M opens the map and Escape pauses. Find the golden seed packet in the Sun Court first.
 
 Progress autosaves in your current browser where storage is available. To move to a different computer, browser, web address or local file, use **Settings → Export save** first, then **Load file** at your destination. Clearing site data can erase local progress.
+
+Finished a chapter in the first version? Open that chapter’s chest from the journal and choose **Replay puzzle**. This leaves your later chapters and saved progress intact.
 
 ## Develop
 
@@ -25,7 +27,8 @@ npm run dev
 | --- | --- |
 | `npm run check` | Lint, deterministic tests, optimized build and standalone packaging checks |
 | `npm run play` | First interaction and save recovery in an isolated Chrome profile |
-| `npm run play:all` | Automated run from title to ending including all 54 clues and six windows |
+| `npm run play:all` | Automated run from title to ending including all 54 clues, six drawers and six windows |
+| `npm run touch` | Mobile Chrome emulation through a first bloom, walking and a reload |
 | `npm run scenes` | Desktop and mobile screenshots for visual review |
 | `npm run gift` | Single-file game with embedded third-party notices |
 
@@ -33,7 +36,7 @@ The checks follow the approach discussed by Lauren Tan and Matt Palmer in [their
 
 ## Credits
 
-Original game, story, puzzles, procedural geometry and synthesized score. [Art sources and prompts](assets/art.md) describe the title painting and botanical plates. The game uses Three.js and the Cormorant Garamond, Nunito Sans and Italianno fonts. The offline build includes their license notices.
+Original game, story, puzzles, procedural geometry and synthesized score. [Art sources and prompts](assets/art.md) describe the title painting, botanical plates and closing scene. The game uses Three.js and the Cormorant Garamond, Nunito Sans and Italianno fonts. The offline build includes their license notices.
 
 ## Home lab
 
@@ -51,7 +54,7 @@ To run a prebuilt image without a registry login, download your architecture’s
 
 ```sh
 docker load -i larkspur-house-linux-amd64.tar.gz
-docker run -d --name larkspur-house -p 8080:8080 --restart unless-stopped ghcr.io/ncecere/larkspur-house:1.0.0
+docker run -d --name larkspur-house -p 8080:8080 --restart unless-stopped ghcr.io/ncecere/larkspur-house:1.1.0
 ```
 
 The same version and `latest` are available through GitHub Container Registry to authenticated accounts with package access. The public release includes SHA-256 checksums.

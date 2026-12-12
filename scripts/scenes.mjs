@@ -39,7 +39,16 @@ try {
     await action('map')
     await action('travel:' + i)
     await shot('chapter-' + i)
+    if (i === 0 || i === 2) {
+      await action('map')
+      await action('warp:0')
+      await shot('side-' + i)
+    }
   }
+  await action('gate')
+  await action('end')
+  await shot('ending')
+  await action('close')
   await action('journal')
   await shot('journal')
   await action('close')

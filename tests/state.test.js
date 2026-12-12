@@ -25,6 +25,8 @@ test('a fresh garden can reach the ending, resuming at every lock', () => {
     s.locks[id] = '000'
     assert.equal(unlock(s), false)
     s.locks[id] = gateCode(id)
+    assert.equal(unlock(s), false)
+    s.memories[id] = ['10100010', '24130', 'c8456ab73', '0100000110000010', '0101', '1000110101'][id]
     assert.ok(unlock(s))
     assert.equal(unlock(s), false)
     const next = restore(JSON.parse(JSON.stringify(s)))

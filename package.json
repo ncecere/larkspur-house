@@ -1,6 +1,6 @@
 {
   "name": "larkspur-house",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "play:all": "npm run build && node scripts/play.mjs --all",
     "scenes": "npm run build && node scripts/scenes.mjs",
     "gift": "npm run check && node scripts/portable.mjs --copy",
-    "format": "prettier --write src scripts tests vite.config.js"
+    "format": "prettier --write src scripts tests vite.config.js",
+    "touch": "npm run build && node scripts/touch.mjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.1",

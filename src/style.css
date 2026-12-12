@@ -1011,3 +1011,300 @@ kbd {
     flex-wrap: wrap;
   }
 }
+/* Quiet exploration view */
+#hud .where,
+#hud .hudBtn,
+#hud .glass,
+#hud .controls {
+  background: #1f2d27a8;
+  border-color: #f7e8b85c;
+  backdrop-filter: blur(6px);
+}
+#hud .where {
+  padding: 9px 17px;
+  animation: quiet 1.2s 4s forwards;
+}
+#hud .where b {
+  font-size: 22px;
+}
+#hud .controls {
+  animation: depart 1s 7s forwards;
+}
+#hud .hudBtn {
+  font-size: 16px;
+  height: 38px;
+  padding: 0 12px;
+}
+#hud .top {
+  align-items: center;
+}
+#hud .glass {
+  width: 38px;
+  height: 38px;
+}
+#hud .top .hudBtn span {
+  display: none;
+}
+#hud .hudBtn:hover,
+#hud .glass:hover {
+  background: #15352cea;
+}
+#hud .objectives {
+  opacity: 0.82;
+}
+#hud .objectives:hover {
+  opacity: 1;
+}
+.pin i {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  outline: 1px solid #fff9d0c4;
+  outline-offset: 3px;
+  background: #fffdeb;
+  box-shadow: 0 0 7px 2px #523408ad;
+}
+.pin.seen i {
+  width: 7px;
+  height: 7px;
+  opacity: 0.48;
+}
+@keyframes quiet {
+  to {
+    opacity: 0.68;
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+  }
+}
+.paper.drawer:not(.wide) {
+  width: min(610px, 94vw);
+}
+.reveal > .icon {
+  color: #b48a42;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 15px;
+}
+.reveal p,
+.paper .memoryStory {
+  font: 500 22px/1.35 var(--serif);
+  text-align: left;
+  margin: 14px auto 20px;
+}
+.slip {
+  padding: 14px 0;
+  border-top: 1px solid #b79d6659;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  gap: 14px;
+}
+.slip b {
+  font: 700 23px var(--serif);
+  color: #9d7333;
+}
+.memory .actions {
+  margin: 18px 0 0;
+}
+.model,
+.crossing,
+.orchard,
+.optics,
+.dance {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  background: #244d45;
+  padding: 12px;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 3px #c69d58,
+    inset 0 0 0 2px #5e4a2a;
+  max-width: 100%;
+  margin: 8px auto;
+}
+.model {
+  background: #914f38;
+  width: 100%;
+  gap: 10px 2px;
+}
+.paper .memory :is(.model, .crossing, .orchard, .optics, .dance) button {
+  padding: 6px 0;
+  background: #f4e5c7;
+  color: #27493e;
+  font-size: 13px;
+}
+.paper .memory :is(.model, .crossing, .orchard, .optics, .dance) button:hover:not(:disabled) {
+  background: #ffedd2;
+}
+.paper .model button {
+  flex-direction: column;
+  color: #ffe7c5 !important;
+  background: transparent !important;
+}
+.model i {
+  width: 72%;
+  height: 65px;
+  background:
+    linear-gradient(90deg, transparent 46%, #ba8a51 46% 54%, transparent 54%),
+    linear-gradient(transparent 46%, #ba8a51 46% 54%, transparent 54%), #293d40;
+  border-radius: 50px 50px 0 0;
+  border: 3px solid #e7c190;
+}
+.model .lit i {
+  background-color: #ffde64;
+  box-shadow: 0 0 15px #ffd165;
+}
+.model button:hover i {
+  border-color: white;
+}
+.dance {
+  grid-template-columns: 1fr;
+  width: 80%;
+}
+.dance button {
+  position: relative;
+  font: 700 22px var(--serif) !important;
+}
+.dance button span {
+  position: absolute;
+  left: 16px;
+  font-size: 16px;
+}
+.paper .memory :is(.dance, .crossing, .orchard) button.lit {
+  background: #eec575;
+  color: #3f352b;
+  box-shadow: inset 0 0 0 2px #977032;
+}
+.crossing,
+.orchard,
+.optics {
+  width: min(36vh, 320px);
+  aspect-ratio: 1;
+  grid-auto-rows: 1fr;
+}
+.crossing button {
+  flex-direction: column;
+  gap: 0;
+}
+.crossing button:disabled {
+  background: #243a34 !important;
+  color: white !important;
+}
+.orchard button {
+  font-size: 24px !important;
+}
+.optics {
+  position: relative;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0;
+  gap: 0;
+  background: #163846;
+}
+.optics .beam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px orange);
+  overflow: hidden;
+}
+.optics i {
+  color: #80c1da;
+  border: 1px solid #ffffff17;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+.optics i.shine {
+  color: #ffea94;
+}
+.optics button {
+  border: 3px solid #a27e40;
+  font-size: 23px !important;
+  background: #517780 !important;
+  color: white !important;
+}
+.filters,
+.transmit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+.filters span {
+  border: 1px solid #ba975a;
+  background: #eed7a35c;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.filters b {
+  display: block;
+  font-size: 20px;
+}
+.transmit {
+  margin-top: 24px;
+}
+.transmit span {
+  flex: 1;
+  background: #214738;
+  padding: 7px 0;
+  color: #ffe59a;
+  font-size: 19px;
+  border-radius: 3px;
+}
+.transmit + .actions button {
+  border: 1px solid #b29660;
+}
+@media (max-width: 540px) {
+  .paper .memory .model button,
+  .paper .memory .crossing button {
+    font-size: 11px;
+  }
+  .model {
+    padding: 9px 3px;
+  }
+}
+.paper .marginalia {
+  margin: 16px 0 0;
+  font: italic 550 19px/1.25 var(--serif);
+  color: #7a5033;
+}
+.paper .marginalia:before {
+  content: 'Ada’s journal';
+  display: block;
+  font: 800 10px Nunito;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.paper.end {
+  width: min(1040px, 94vw);
+  display: grid;
+  grid-template-columns: 43% 57%;
+  padding: 8px;
+}
+.homecoming {
+  background: url('../assets/twilight.webp') center center/cover;
+  min-height: 490px;
+}
+.paper.end .letter {
+  padding: clamp(25px, 4vw, 48px);
+}
+.paper.end .letter p {
+  font-size: clamp(18px, 2.55vh, 22px);
+}
+@media (max-width: 740px) {
+  .paper.end {
+    display: block;
+  }
+  .homecoming {
+    min-height: 230px;
+    background-position: center 51%;
+  }
+}

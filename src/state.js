@@ -1,3 +1,4 @@
+import { blank, resolved, validMemory } from './memories.js'
 import { restoreWindow, windowSolved } from './windows.js'
 import { plants, chapters } from './story.js'
 import { initial, gateCode } from './puzzles.js'
@@ -11,6 +12,7 @@ export const newSave = () => ({
   grown: [],
   work: {},
   locks: {},
+  memories: {},
   windows: {},
   restored: [],
   started: false,
@@ -31,9 +33,14 @@ export function grow(s, p) {
   s.grown.push(p.id)
   return true
 }
-export function unlock(s) {
+export function openDrawer(s) {
   if (s.unlocked !== s.chapter || !ready(s, s.chapter) || s.locks[s.chapter] !== gateCode(s.chapter))
     return false
+  s.memories[s.chapter] ??= blank(s.chapter)
+  return true
+}
+export function unlock(s) {
+  if (!openDrawer(s) || !resolved(s.chapter, s.memories[s.chapter])) return false
   s.unlocked++
   return true
 }
@@ -86,6 +93,8 @@ export function restore(raw) {
   for (const { id } of chapters) {
     const code = raw.locks?.[id]
     if (typeof code === 'string' && /^\d{3}$/.test(code)) s.locks[id] = code
+    if (validMemory(id, raw.memories?.[id]) && s.locks[id] === gateCode(id) && ready(s, id))
+      s.memories[id] = raw.memories[id]
     if (raw.windows?.[id]) s.windows[id] = restoreWindow(id, raw.windows[id])
     if (windowSolved(id, s.windows[id])) s.restored.push(id)
   }

@@ -27,6 +27,12 @@ const action = (a) =>
     .click()
 const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('larkspur-house.v1')))
 try {
+  if (process.env.SOFTWARE_GL) {
+    await page.setViewportSize({ width: 960, height: 600 })
+    await page.addInitScript(() =>
+      localStorage.setItem('larkspur-house.v1.prefs', JSON.stringify({ lighting: false, sound: false }))
+    )
+  }
   await page.goto(pathToFileURL(resolve('dist/index.html')).href)
   await action('begin')
   await action('close')
@@ -105,6 +111,20 @@ try {
       for (const [j, n] of [...gateCode(ch)].entries())
         for (let k = 0; k < +n; k++) await invoke('lock:' + j + ':1')
       await action('unlock')
+      const memorySteps = [
+        [0, 2, 6],
+        [0, 2, 1, 4, 2, 4],
+        [8, 4, 5, 6, 10, 11, 7, 3],
+        [1, 7, 8, 14],
+        [16, 18],
+        [1, 0, 0, 0, 1, 1, 0, 1, 0, 1],
+      ]
+      if (process.env.SHOTS)
+        await page.screenshot({ path: process.env.SHOTS + '/drawer-' + ch + '.png' })
+      for (const n of memorySteps[ch]) await invoke('piece:' + n)
+      await action('recall')
+      await page.locator('.reveal').waitFor()
+      if (ch === 5) await action('end')
       if (ch !== 5) {
         await action('next:' + (ch + 1))
         await action('close')

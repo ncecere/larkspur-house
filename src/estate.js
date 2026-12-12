@@ -1,3 +1,7 @@
+import { glazing } from './windows.js'
+import { wisteria } from './wisteria.js'
+import { library } from './library.js'
+import { furnishings } from './furnish.js'
 import * as T from 'three'
 import { landmark } from './landmarks.js'
 import early from '../assets/plates-0.webp'
@@ -14,7 +18,7 @@ const cream = 0xffedca,
   dark = 0x653d2e,
   terra = 0xcb7146
 const themes = [
-  [0x518879, 0xa3c6a8, 0xe8ca9b, 0xffecce],
+  [0x547569, 0x72a89b, 0xd8b999, 0xe7d5ba],
   [0x743e35, 0xd5806b, 0xb77c48, 0xd5a66d],
   [0x366679, 0x85b8c1, 0xc39668, 0xd6b189],
   [0x648056, 0xc7a275, 0xd5aa80, 0xe5bd90],
@@ -52,6 +56,15 @@ export function estate(ch, save) {
     night = ch === 5,
     garden = ch === 3 || night,
     house = ch === 1 || ch === 4
+  if (house) {
+    scene.add(library(ch))
+    for (const sign of [-1, 1]) {
+      const spill = new T.PointLight(0xffcf89, 9, 6)
+      spill.position.set(sign * 2.5, 2.5, -3.77)
+      scene.add(spill)
+    }
+  }
+  if (ch === 0) scene.add(wisteria())
   let seed = 339 + ch * 873
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
   const pick = (arr) => arr[Math.floor(rand() * arr.length)]
@@ -120,25 +133,35 @@ export function estate(ch, save) {
   function mark(kind, id, name, x, y, z, room) {
     items.push({ kind, id, name, at: new T.Vector3(x, y, z), room })
   }
-  const sky = night ? 0x6477a8 : ch === 4 ? 0xffdcc1 : 0xa3daf2
+  const sky = night ? 0x6477a8 : ch === 4 ? 0xffdcc1 : 0xc4dfef
   scene.background = new T.Color(sky)
-  scene.fog = new T.FogExp2(sky, night ? 0.026 : 0.018)
+  scene.fog = new T.FogExp2(sky, night ? 0.035 : 0.035)
   const hemi = new T.HemisphereLight(
     night ? 0xbccfff : 0xfff9ee,
     night ? 0xc6979a : 0xffdac3,
-    night ? 1.48 : 1.82
+    night ? 1.19 : house ? 0.78 : 1.02
   )
   const sun = new T.DirectionalLight(
     night ? 0xa7caff : ch === 4 ? 0xffcb89 : 0xffefd4,
-    night ? 1.4 : 2.12
+    night ? 1.6 : 4.9
   )
-  sun.position.set(11, 16, -9)
+  sun.position.set(7, ch === 0 ? 13 : 10, -20)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
   Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 20, bottom: -20, near: 0.2, far: 55 })
   sun.shadow.normalBias = 0.022
   sun.shadow.bias = -0.00013
   scene.add(hemi, sun)
+  for (const x of [-10, 0, 10]) {
+    const windowLight = new T.PointLight(
+      night ? 0x94c8ff : 0xffdfaa,
+      night ? 9 : house ? 36 : 19,
+      10,
+      1.74
+    )
+    windowLight.position.set(x, 2.95, -3.85)
+    scene.add(windowLight)
+  }
   // Cloud banks and islands, seen through the windows and from the terrace.
   box(0, -2, 0, 210, 0.4, 210, night ? 0x385f89 : 0x42adbb, 0, 0, 0, false)
   box(0, -1.1, 0, 40, 2, 37, 0x949957)
@@ -368,6 +391,56 @@ export function estate(ch, save) {
     for (const y of [0.17, 0.38, 1, 3.64, 3.83, 4.12])
       box(x, y, z, 0.31, y === 0.17 ? 0.34 : 0.1, 0.31, y === 3.83 ? gold : cream)
   }
+  function archedWindows(x, court) {
+    block(x, -5, 10, 0.23)
+    const ivory = 0xfff0ce,
+      white = 0xfff7de
+    box(x, 0.36, -5, 10, 0.72, 0.26, paint)
+    box(x, 0.73, -5, 10, 0.12, 0.51, ivory)
+    const count = court ? 3 : 5,
+      w = 10 / count
+    for (let n = 0; n < count; n++) {
+      const cx = x - 5 + w * (n + 0.5),
+        rad = w * 0.46,
+        spring = 4.045 - rad
+      for (const side of [-1, 1]) {
+        const px = cx + side * rad
+        box(px, 2.43, -5, 0.136, 3.44, 0.21, white)
+        box(px, spring, -5, 0.224, 0.145, 0.28, ivory)
+        for (const k of [0.29, 0.63])
+          box(cx + side * rad * k, (spring + 0.76) / 2, -5, 0.037, spring - 0.76, 0.06, ivory)
+      }
+      box(cx, spring, -5, w, 0.086, 0.17, ivory)
+      box(cx, 1.72, -5, w, 0.048, 0.082, white)
+      for (let j = 0; j < 28; j++) {
+        const a = ((j + 0.5) * Math.PI) / 28
+        for (const scale of [1, 0.51])
+          box(
+            cx + Math.cos(a) * rad * scale,
+            spring + Math.sin(a) * rad * scale,
+            -5,
+            0.088 * scale,
+            rad * scale * 0.12,
+            0.177 * scale,
+            ivory,
+            a
+          )
+      }
+      for (let j = 1; j < 6; j++) {
+        const a = (j * Math.PI) / 6
+        box(
+          cx + Math.cos(a) * rad * 0.75,
+          spring + Math.sin(a) * rad * 0.75,
+          -5,
+          0.5 * rad,
+          0.043,
+          0.08,
+          white,
+          a
+        )
+      }
+    }
+  }
   function wall(x, z, w, side = false) {
     const beam = (dx, y, a, b, c, col) =>
       box(x + (side ? 0 : dx), y, z + (side ? dx : 0), side ? c : a, b, side ? a : c, col)
@@ -430,7 +503,7 @@ export function estate(ch, save) {
       box(x, 5.18, sign * 2.5, 0.095, 0.13, 5.56, trim, 0, 0, sign * 0.396)
       if (i % 4 === 0) {
         box(x, 4.14, sign * 3.87, 0.15, 0.15, 2.92, trim, 0, 0, sign * 0.73)
-        if (sign < 0 || i % 8 === 0) post(x, sign * 5)
+        if (i % 8 === 0) post(x, sign * 5)
       }
     }
     if (i % 4 === 0) box(x, 4.27, 0, 0.16, 0.16, 10, trim)
@@ -545,7 +618,23 @@ export function estate(ch, save) {
   const specimens = plants.slice(ch * 3, ch * 3 + 3)
   for (let r = 0; r < 3; r++) {
     const x = roomX(r)
-    if (ch === 2) {
+    const centerLibrary = house && r === 1
+    const court = ch === 0 && r === 1
+    if (r !== 1) {
+      const group = furnishings(ch, r)
+      group.position.x = x
+      scene.add(group)
+      const side = r === 0 ? -1 : 1
+      block(x + side * 4.53, -2.93, 0.85, 2.6)
+      block(x + side * 3.62, -3.85, 0.65, 0.7)
+      shade(x + side * 4.53, 0.051, -2.94, 2.5, 3.8)
+      shade(x + side * 3.62, 0.052, -3.85, 1.3, 1.1)
+    }
+    if (centerLibrary) {
+      block(0, -4.62, 10, 0.91)
+      for (const side of [-1, 1]) for (const z of [-3.16, 3.16]) block(side * 4.675, z, 0.65, 3.66)
+    }
+    if (ch === 2 || centerLibrary) {
       for (let j = 0; j < 29; j++)
         box(x, 0.005, -5 + ((j + 0.5) * 10) / 29, 10, 0.055, 0.34, j % 2 ? tile : lightTile)
     } else
@@ -556,31 +645,42 @@ export function estate(ch, save) {
           box(dx, 0.005, dz, 0.996, 0.055, 0.996, (i + j) % 2 ? lightTile : tile)
           if (i && j && !house) box(dx - 0.5, 0.037, dz - 0.5, 0.162, 0.012, 0.162, trim, 0, Math.PI / 4)
         }
-    for (const dx of [-3.75, -1.25, 1.25, 3.75]) wall(x + dx, -5, 2.5)
+    if (ch === 0) archedWindows(x, r === 1)
+    else if (!centerLibrary) for (const dx of [-3.75, -1.25, 1.25, 3.75]) wall(x + dx, -5, 2.5)
     for (const dx of [-3.15, 3.15]) wall(x + dx, 5, 3.7)
     for (const dx of [-1.3, 1.3]) post(x + dx, 5)
     box(x, 3.83, 5, 2.6, 0.56, 0.22, trim)
     label(chapters[ch].rooms[r], x, 3.82, 5.13, 2.08, 0.445)
     for (const s of [-1, 1]) {
       box(x, 4.07, s * 5, 10, 0.15, 0.24, cream)
-      palm(x + s * 4.17, 0, -4.13, 0.78)
-      block(x + s * 4.17, -4.13, 0.88, 0.88)
-      // Long flower troughs under the rear windows.
-      box(x + s * 2.65, 0.59, -4.59, 2.01, 0.67, 0.65, trim)
-      box(x + s * 2.65, 0.92, -4.59, 2.09, 0.08, 0.72, cream)
-      for (let i = 0; i < 3; i++)
-        spray(x + s * (1.98 + i * 0.65), 0.93, -4.58, 0.68, blooms[(ch + r + i) % 5], 7)
-      block(x + s * 2.65, -4.59, 2.1, 0.72)
+      if (court) {
+        block(s * 3.5, -3.68, 2.35, 1.33)
+        shade(s * 3.5, 0.052, -3.68, 3.15, 2.3)
+        porch(x, s)
+        continue
+      }
+      if (!centerLibrary && (r === 1 || s !== r - 1)) {
+        palm(x + s * (r === 1 ? 4.17 : 3.82), 0, -4.02, 0.67)
+        block(x + s * (r === 1 ? 4.17 : 3.82), -4.02, 0.88, 0.88)
+        // Long flower troughs under the rear windows.
+        box(x + s * 2.65, 0.59, -4.59, 2.01, 0.67, 0.65, trim)
+        box(x + s * 2.65, 0.92, -4.59, 2.09, 0.08, 0.72, cream)
+        for (let i = 0; i < 3; i++)
+          spray(x + s * (1.98 + i * 0.65), 0.93, -4.58, 0.68, blooms[(ch + r + i) % 5], 7)
+        block(x + s * 2.65, -4.59, 2.1, 0.72)
+      }
       if (house) {
-        const velvet = ch === 1 ? 0x953544 : 0x323e7e
-        const cx = x + s * 3.82
-        rod(x, 3.45, -4.42, 0.053, 9.4, gold, Math.PI / 2)
-        for (let j = -4; j <= 4; j++) {
-          const a = j * 0.106
-          shape('pot', cx + a, 2.75, -4.4 + 0.056 * (j % 2), 0.141, 1.43, 0.12, velvet, -a * 0.36)
-          shape('pot', cx + a, 1.12, -4.4 + 0.056 * (j % 2), 0.14, 1.97, 0.12, velvet, a * 0.29)
+        if (!centerLibrary) {
+          const velvet = ch === 1 ? 0x953544 : 0x323e7e
+          const cx = x + s * 3.82
+          rod(x, 3.45, -4.42, 0.053, 9.4, gold, Math.PI / 2)
+          for (let j = -4; j <= 4; j++) {
+            const a = j * 0.106
+            shape('pot', cx + a, 2.75, -4.4 + 0.056 * (j % 2), 0.141, 1.43, 0.12, velvet, -a * 0.36)
+            shape('pot', cx + a, 1.12, -4.4 + 0.056 * (j % 2), 0.14, 1.97, 0.12, velvet, a * 0.29)
+          }
+          box(cx, 2.036, -4.28, 0.96, 0.109, 0.24, gold)
         }
-        box(cx, 2.036, -4.28, 0.96, 0.109, 0.24, gold)
         if (s === 1)
           for (let j = 0; j < 8; j++) {
             const a = (j * tau) / 8
@@ -646,7 +746,7 @@ export function estate(ch, save) {
       }
       porch(x, s)
     }
-    if (!garden && ch !== 2) {
+    if (!garden && ch !== 2 && !court && !centerLibrary) {
       const rug = [0x40756c, 0xa4463b, 0x34677b, 0x805346, 0x2f526f, trim][ch]
       box(x, 0.05, 0, 4, 0.02, 5, rug)
       for (let i = 0; i < 3; i++) {
@@ -672,17 +772,52 @@ export function estate(ch, save) {
         )
       rod(x, 0.068, 0, 0.142, 0.01, 0xe7cb89)
     }
-    rod(x, 4.76, 0, 0.028, 2.98, gold)
-    rod(x, 3.51, 0, 0.224, 0.105, gold)
-    ball(x, 3.23, 0, 0.34, 0.36, 0.34, 0xffe6a1)
-    rod(x, 2.92, 0, 0.155, 0.081, gold)
+    if (!court) {
+      rod(x, 4.76, 0, 0.028, 2.98, gold)
+      rod(x, 3.51, 0, 0.224, 0.105, gold)
+      ball(x, 3.23, 0, 0.34, 0.36, 0.34, 0xffe6a1)
+      rod(x, 2.92, 0, 0.155, 0.081, gold)
+    }
+    if (centerLibrary) {
+      // Inlaid medallion below the chandelier.
+      rod(x, 0.044, 0.47, 1.72, 0.016, ch === 1 ? 0x98473a : 0x315369)
+      rod(x, 0.055, 0.47, 1.59, 0.012, 0xd7aa6f)
+      rod(x, 0.064, 0.47, 1.53, 0.01, ch === 1 ? 0x9d4838 : 0x375976)
+      for (let k = 0; k < 32; k++) {
+        const a = (k * tau) / 32
+        box(
+          x + Math.cos(a) * 1.38,
+          0.072,
+          0.47 + Math.sin(a) * 1.38,
+          0.09,
+          0.004,
+          0.09,
+          0xffc793,
+          0,
+          -a + Math.PI / 4
+        )
+        if (k % 2 === 0)
+          leaf(
+            x + Math.cos(a) * 0.72,
+            0.072,
+            0.47 + Math.sin(a) * 0.72,
+            0.43,
+            0.005,
+            0.083,
+            0xe8b676,
+            0,
+            -a
+          )
+      }
+      rod(x, 0.073, 0.47, 0.24, 0.012, 0xd7aa6f)
+    }
     if (house || night) {
       const lamp = new T.PointLight(0xffce82, 11, 9)
       lamp.position.set(x, 2.91, 0)
       scene.add(lamp)
     }
     const p = specimens.find((v) => v.room === r)
-    station(p, x, [-3.59, -3.04, -2.54, -3.69, -3.16, -2.93][ch], r)
+    station(p, x, [-3.46, -2.78, -2.54, -3.69, -2.7, -2.93][ch], r)
     if (garden) {
       for (let j = 0; j < 26; j++) {
         const x1 = x + (j - 12.5) * 0.382
@@ -708,6 +843,10 @@ export function estate(ch, save) {
       [x + sign * 3.36, 3.22],
       [x - sign * 3.1, 6.92],
     ]
+    // A few clues sit on writing tables in the room itself, away from the walls.
+    if ((r + ch) % 3 === 0 && ch > 0) sites[1] = [x - sign * 2.53, -1.11]
+    if (ch === 2 || ch === 5) sites[0] = [x + sign * 3.16, -3.45]
+    if (ch === 3 && r === 1) sites[2] = [x + sign * 2.58, 2.08]
     const seedSlot = ch === 0 ? 1 : (ch + r) % 3
     packet(
       specimens.find((v) => v.seedRoom === r),
@@ -717,7 +856,7 @@ export function estate(ch, save) {
     specimens.forEach((v, i) =>
       paper(...sites[(i + r + ch) % 3], v.clues.find((q) => q.room === r).id, r)
     )
-    const bx = x - sign * 3.25
+    const bx = x - sign * (centerLibrary ? 2.97 : 3.25)
     if (house || ch === 2) {
       box(bx, 1.4, 4.39, 2.48, 2.8, 0.33, dark)
       for (let j = 0; j < 5; j++) {
@@ -837,5 +976,34 @@ export function estate(ch, save) {
       o.group.scale.setScalar(1 - (1 - o.t) ** 3)
     }
   }
-  return { scene, obstacles, items, grow, update }
+  function restoreGlass() {
+    const { width, height, cells } = glazing(ch, save.windows[ch])
+    const group = new T.Group(),
+      step = 1.16 / Math.max(width, height)
+    const lead = new T.MeshBasicMaterial({ color: 0x503e30 })
+    const backing = new T.Mesh(
+      new T.BoxGeometry(width * step + 0.067, height * step + 0.067, 0.034),
+      lead
+    )
+    group.add(backing)
+    const pieces = new T.InstancedMesh(
+      new T.BoxGeometry(step * 0.94, step * 0.94, 0.054),
+      new T.MeshBasicMaterial(),
+      cells.length
+    )
+    cells.forEach((c, i) => {
+      const px = ((i % width) - (width - 1) / 2) * step,
+        py = ((height - 1) / 2 - Math.floor(i / width)) * step
+      pieces.setMatrixAt(i, new T.Matrix4().makeTranslation(px, py, 0))
+      pieces.setColorAt(i, new T.Color(c || 0x374b42).multiplyScalar(c ? 1.6 : 1))
+    })
+    group.add(pieces)
+    group.position.set(0, 3.11, 4.63)
+    const chain = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 1.15, 8), lead)
+    chain.position.y = 1.03
+    group.add(chain)
+    scene.add(group)
+  }
+  if (save.restored.includes(ch)) restoreGlass()
+  return { scene, obstacles, items, grow, update, restoreGlass }
 }

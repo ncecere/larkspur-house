@@ -1,3 +1,6 @@
+import { drawer } from './drawers.js'
+import { blank, revise, resolved } from './memories.js'
+import { openDrawer } from './state.js'
 import './style.css'
 import { icon, cover, crest } from './art.js'
 import { gameView } from './view.js'
@@ -26,6 +29,7 @@ function read(key) {
 }
 const s = restore(read(gameKey)),
   options = {
+    lighting: true,
     sound: true,
     pins: true,
     motion: !matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -164,8 +168,18 @@ function use({ kind, id }) {
 function bench() {
   show('bench', ui.bench(s, plants[current], hints, error), s.seeds.includes(current))
 }
+let selection = -1,
+  replay = null
+function presentMemory() {
+  show('drawer', drawer(s, page, selection, hints, error, replay), replay !== null || s.unlocked <= page)
+}
 function gate(ch = s.chapter) {
   page = ch
+  replay = null
+  if (s.unlocked > ch || s.memories[ch] != null) {
+    selection = -1
+    return presentMemory()
+  }
   show('gate', ui.chest(s, ch, hints, error))
 }
 function help() {
@@ -173,9 +187,9 @@ function help() {
     'help',
     `${heading('Larkspur House', 'How to play')}
  <p><b>Explore.</b> Walk with W A S D, or click the floor. Drag to look around or use the arrow keys. Hold Shift to walk faster. Touch controls also work.</p>
- <p><b>Investigate.</b> Select a gold diamond or press E for the nearest one in view. Find a seed packet and read notes in all three rooms and on the garden terrace. Green diamonds mark discoveries.</p>
+ <p><b>Investigate.</b> Select a gold diamond or press E for the nearest one in view. Find a seed packet and read notes in all three rooms and on the garden terrace. Dimmed diamonds mark discoveries.</p>
  <p><b>Grow.</b> Use J for your journal and M for the map. Each plant has its own instrument. Combine clues, adjust the controls and tend your plant. You can try as often as you like.</p>
- <p><b>Unlock.</b> Bloom three plants and use their measurements to open Nell’s sea chest. Restore the stained glass for an optional keepsake in each chapter.</p>
+ <p><b>Unlock.</b> Bloom three plants and use their measurements to open a drawer of Nell’s sea chest. Piece together the memory inside for your next letter. Restore the stained glass for an optional keepsake in each chapter.</p>
  <p>Escape pauses or closes a page. Progress saves here automatically.</p>
  ${btn('close', 'Got it', 'primary')}`
   )
@@ -190,7 +204,7 @@ function settings() {
     )
   show(
     'settings',
-    `${heading('Preferences', 'Settings')}${toggle('sound', 'Music & sounds')}${toggle('motion', 'Floating pollen & growth')}${toggle('pins', 'Distant object markers')}
+    `${heading('Preferences', 'Settings')}${toggle('sound', 'Music & sounds')}${toggle('lighting', 'Soft light & shadows')}${toggle('motion', 'Floating pollen & growth')}${toggle('pins', 'Distant object markers')}
  ${btn('sensitivity', 'Look sensitivity <b>' + { 0.6: 'Low', 1: 'Normal', 1.5: 'High' }[options.sensitivity] + '</b>', 'setting')}
  <div class="actions">${btn('full', icon('full') + 'Full screen')}${btn('help', icon('book') + 'How to play')}</div>
  <h3>Saved game</h3>
@@ -205,7 +219,7 @@ function windowPuzzle() {
     heading(ui.chapterTag(s.chapter), 'The stained glass') + '<div id="tiles"></div><p id="reward"></p>'
   )
   const rewards = [
-    'A little brass key, warm from Nell’s pocket.',
+    'A brass key with a second, smaller key tied to it.',
     'A dance card with a violet pressed inside.',
     'A length of faded red thread.',
     'A tiny pear carved from driftwood.',
@@ -220,6 +234,7 @@ function windowPuzzle() {
     s.windows[s.chapter] = state
     if (done && !s.restored.includes(s.chapter)) {
       s.restored.push(s.chapter)
+      view.restoreGlass()
       cue('unlock')
       reward()
     }
@@ -230,8 +245,8 @@ function ending() {
   cue('end')
   show(
     'end',
-    `<div class="letter">${crest}${heading('The last letter', 'Home at last')}
- <p>“Wherever I go, I will grow something with you.”\n\nThere is a knock, two quick taps and one slow. Behind the door stands Nell, holding a teacup with a tiny pear tree in it. You take it from her, set it down very carefully, and forget the tree entirely.</p>
+    `<div class="homecoming" role="img" aria-label="A lantern, a pear seedling and a small boat coming home across the bay"></div><div class="letter">${heading('The last letter', 'Home at last')}
+ <p>There is a knock, two quick taps and one slow. Nell stands on the step with the teacup in both hands. A green shoot has pushed through the soil.\n\n“Wherever I go,” she begins, and you finish the promise together. “I will grow something with you.”\n\nYou set the cup down very carefully and forget the tree entirely.\n\nIn the spring you plant it by the gate. Beneath it you put a bench just wide enough for two.</p>
  <div class="dedication">For my wife<br><em>Of all the places we could be, my favourite is wherever you are.</em></div>
  <div class="actions">${btn('close', 'Stay in the garden', 'primary')}${btn('menu', 'Title screen')}</div></div>`
   )
@@ -372,12 +387,55 @@ function dispatch(action) {
     save()
     return gate(page)
   }
+  if (a === 'replay') {
+    selection = -1
+    hints = 0
+    error = ''
+    replay = blank(page)
+    return presentMemory()
+  }
+  if (['piece', 'pieceReset', 'pieceHint', 'recall', 'backspace'].includes(a)) {
+    let v = replay ?? s.memories[page]
+    error = ''
+    if (a === 'pieceReset') {
+      v = blank(page)
+      selection = -1
+    }
+    if (a === 'pieceHint') hints = (hints + 1) % 3
+    if (a === 'backspace' && v.length > blank(page).length) v = v.slice(0, -1)
+    if (a === 'piece') {
+      if (page === 1 && selection === -1) selection = i
+      else {
+        v = revise(page, v, i, selection)
+        selection = -1
+      }
+      cue('key', page === 5 ? i * 4 : i % 7)
+    }
+    if (replay !== null) replay = v
+    else s.memories[page] = v
+    if (a === 'recall') {
+      if (replay !== null ? resolved(page, v) : unlock(s)) {
+        replay = null
+        cue('unlock')
+        hints = 0
+      } else {
+        error = 'Something is still out of place. Read the scraps again.'
+        cue('wrong')
+      }
+    }
+    save()
+    presentMemory()
+    if (error || a === 'pieceHint')
+      $('.drawer .error, .drawer .hint')?.scrollIntoView({ block: 'nearest' })
+    return
+  }
   if (a === 'unlock') {
-    if (unlock(s)) {
+    if (openDrawer(s)) {
       cue('unlock')
       save()
       error = ''
-      return s.unlocked === 6 ? ending() : gate(page)
+      hints = 0
+      return gate(page)
     }
     cue('wrong')
     error = 'The lock holds. Check the order of your flowers.'
@@ -431,7 +489,14 @@ hud.onpointerdown = (e) => {
   if (b) {
     b.setPointerCapture(e.pointerId)
     view.press(b.dataset.walk, true)
-    b.onlostpointercapture = () => view.press(b.dataset.walk, false)
+    const release = (ev) => {
+      if (ev.pointerId !== e.pointerId) return
+      view.press(b.dataset.walk, false)
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+    }
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
   }
 }
 document.addEventListener('keydown', (e) => {

@@ -273,3 +273,17 @@ export function mountWindow(element, chapter, savedState, onChange) {
   })
   render()
 }
+
+// Bridge the solved puzzle to the hanging glass panel in the 3D room.
+export function glazing(ch, saved) {
+  const level = windows[ch],
+    state = restoreWindow(ch, saved),
+    taken = owners(level, state)
+  return {
+    width: level.width,
+    height: level.height,
+    cells: [...level.map].map((symbol, i) =>
+      symbol === '.' ? null : symbol === '#' ? '#fff4c9' : colours[taken[i]]
+    ),
+  }
+}

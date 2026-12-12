@@ -1,3 +1,4 @@
+import { daylight } from './light.js'
 import * as T from 'three'
 import { estate, dispose, roomX, roomAt } from './estate.js'
 import { chapters } from './story.js'
@@ -7,6 +8,7 @@ export function gameView(root, save, use, location, options) {
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   const camera = new T.PerspectiveCamera(65, 1, 0.04, 130)
   const canvas = renderer.domElement
+  const light = daylight(renderer, camera)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -24,22 +26,27 @@ export function gameView(root, save, use, location, options) {
     drag,
     closest,
     focus
+  let redraw = true,
+    hidePinsUntil = 0
   const keys = new Set(),
     cameraPos = camera.position,
     vector = new T.Vector3()
   function resize() {
+    redraw = true
     camera.aspect = innerWidth / innerHeight
     camera.fov = clamp(78 / camera.aspect ** 0.32, 54, 88)
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 1.55, Math.sqrt(2750000 / (innerWidth * innerHeight)))
+      Math.min(devicePixelRatio, 1.55, Math.sqrt(2050000 / (innerWidth * innerHeight)))
     )
     renderer.setSize(innerWidth, innerHeight)
-    if (env) renderer.render(env.scene, camera)
+    light.resize()
+    if (env) light.draw(env.scene, env.chapter, options.lighting)
   }
   resize()
   window.addEventListener('resize', resize)
   function load(ch, r = 1) {
+    hidePinsUntil = 0
     if (env?.chapter !== ch) {
       if (env) dispose(env.scene)
       env = estate(ch, save)
@@ -54,6 +61,17 @@ export function gameView(root, save, use, location, options) {
         button.onclick = () => {
           if (!paused) use(item)
         }
+        // Use generous 3D hit boxes so the prop itself works as well as its marker.
+        const center = item.at.clone()
+        center.y = item.kind === 'tool' ? 1.36 : item.kind === 'seed' ? 1.18 : 0.95
+        if (item.kind === 'tool') center.z -= 0.33
+        const size = {
+          tool: [2.8, 1.16, 1.06],
+          seed: [0.86, 0.81, 0.44],
+          clue: [1.43, 0.5, 0.76],
+          gate: [1.82, 1.29, 1],
+        }[item.kind]
+        item.bounds = new T.Box3().setFromCenterAndSize(center, new T.Vector3(...size))
         item.el = button
         pins.append(button)
       }
@@ -63,6 +81,8 @@ export function gameView(root, save, use, location, options) {
     frame(0)
   }
   function warp(r) {
+    redraw = true
+    hidePinsUntil = 0
     target = null
     focus = null
     if (r === 3) {
@@ -70,15 +90,17 @@ export function gameView(root, save, use, location, options) {
       yaw = 0
       pitch = -0.117
     } else {
-      cameraPos.set(roomX(r), 1.67, 3.76)
-      yaw = 0
-      pitch = -0.102
+      const offset = r !== 1 ? (r === 0 ? 0.96 : -0.96) : [0, 0.38, -1.15, 0.72, -0.96, 0.2][env.chapter]
+      cameraPos.set(roomX(r) + offset, 1.67, 3.76)
+      yaw = Math.atan2(offset, 6.35)
+      pitch = -0.047
     }
   }
   function lookAt(item) {
     if (!item) return
     const { x, z } = item.at
     warp(item.room)
+    cameraPos.x = roomX(item.room)
     if (z > 5) {
       cameraPos.z = 9.39
       cameraPos.x = roomX(item.room)
@@ -116,6 +138,7 @@ export function gameView(root, save, use, location, options) {
       dy = e.clientY - drag.y
     if (Math.hypot(dx, dy) > 3) drag.moved = true
     if (drag.moved) {
+      redraw = true
       yaw = drag.yaw + dx * 0.0046 * options.sensitivity
       pitch = clamp(drag.pitch + dy * 0.0046 * options.sensitivity, -1.37, 1.29)
       focus = null
@@ -129,6 +152,23 @@ export function gameView(root, save, use, location, options) {
         .unproject(camera)
         .sub(cameraPos)
         .normalize()
+      const ray = new T.Ray(cameraPos, vector)
+      const point = new T.Vector3()
+      let nearest,
+        dist = Infinity
+      for (const item of env.items) {
+        if (item.el.hidden || !ray.intersectBox(item.bounds, point)) continue
+        const d = point.distanceTo(cameraPos)
+        if (d < dist) {
+          nearest = item
+          dist = d
+        }
+      }
+      if (nearest) {
+        drag = null
+        use(nearest)
+        return
+      }
       if (vector.y < -0.04)
         target = vector
           .multiplyScalar(-cameraPos.y / vector.y)
@@ -183,6 +223,7 @@ export function gameView(root, save, use, location, options) {
     }
   }
   function frame(dt) {
+    redraw = false
     walk(dt)
     const r = roomAt(cameraPos.x),
       out = cameraPos.z > 5.02
@@ -215,7 +256,7 @@ export function gameView(root, save, use, location, options) {
         Math.abs(vector.x) < 0.98 &&
         Math.abs(vector.y) < 0.93 &&
         (options.pins || d < 2.8 || focus === item)
-      el.hidden = !visible
+      el.hidden = !visible || performance.now() < hidePinsUntil
       if (!visible) continue
       const left = (vector.x + 1) * 50 + '%',
         top = (1 - vector.y) * 50 + '%'
@@ -231,10 +272,17 @@ export function gameView(root, save, use, location, options) {
       el.classList.toggle('nearEdge', vector.x > 0.54)
       el.classList.toggle('leftEdge', vector.x < -0.54)
     }
-    renderer.render(env.scene, camera)
+    light.draw(env.scene, env.chapter, options.lighting)
   }
   renderer.setAnimationLoop((ms) => {
-    if (env && !paused && !document.hidden) frame(Math.min(0.05, (ms - stamp) / 1000))
+    if (!env || paused || document.hidden) {
+      stamp = ms
+      return
+    }
+    const moving = keys.size || target || drag
+    // Idle pollen needs fewer frames than walking. A still scene can sleep.
+    if (!moving && !redraw && (!options.motion || ms - stamp < 39)) return
+    frame(Math.min(0.095, (ms - stamp) / 1000))
     stamp = ms
   })
   return {
@@ -244,8 +292,18 @@ export function gameView(root, save, use, location, options) {
       if (env) env.chapter = -1
     },
     find: (kind, id) => lookAt(env.items.find((i) => i.kind === kind && i.id === id)),
-    grow: (id) => env.grow(id, true),
+    restoreGlass: () => env.restoreGlass(),
+    grow: (id) => {
+      const station = env.items.find((i) => i.kind === 'tool' && i.id === id)
+      cameraPos.set(station.at.x - 0.72, 1.67, station.at.z + 1.67)
+      yaw = 0.025
+      pitch = 0.03
+      focus = null
+      hidePinsUntil = performance.now() + (options.motion ? 1850 : 0)
+      env.grow(id, true)
+    },
     pause: (v) => {
+      redraw = true
       paused = v
       root.inert = v
       clear()

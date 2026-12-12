@@ -1,3 +1,4 @@
+import { margins } from './memories.js'
 import { icon, plate, crest } from './art.js'
 import { chapters, plants } from './story.js'
 import { specimens, values, ready } from './state.js'
@@ -57,7 +58,7 @@ export function entry(s, id) {
   return `<div class="page illustration">
  <div class="kicker">Field journal &nbsp; / &nbsp; Plate ${String(id + 1).padStart(2, '0')}</div>
  ${plate(id)}<h2>${p.name}</h2><p class="italic">${grown ? p.bloom : p.seed}</p>
- ${grown ? stats(p) : btn('find:' + (seed ? 'tool' : 'seed') + ':' + id, icon('map') + (seed ? 'Find ' + p.tool.toLowerCase() : 'Find seed packet'), 'primary')}
+ ${grown ? stats(p) + '<p class="marginalia">' + margins[p.id] + '</p>' : btn('find:' + (seed ? 'tool' : 'seed') + ':' + id, icon('map') + (seed ? 'Find ' + p.tool.toLowerCase() : 'Find seed packet'), 'primary')}
  </div><div class="page">
  <div class="kicker">${chapterTag(ch)}</div>
  <div class="tabs">${specimens(ch)
@@ -150,15 +151,14 @@ export function bench(s, p, hints, error) {
  <div class="page notes"><div class="mini">${plate(p.id)}<div><h3>${p.name}</h3><p class="italic">${p.seed}</p></div></div>${notes(s, p, true)}</div>`
 }
 export function flowering(s, p) {
-  return `<div class="discovery">${plate(p.id)}${heading('In bloom &nbsp;·&nbsp; ' + s.grown.length + ' of 18', p.name)}<p>${p.bloom}</p>${stats(p)}
+  return `<div class="discovery">${plate(p.id)}${heading('In bloom &nbsp;·&nbsp; ' + s.grown.length + ' of 18', p.name)}<p>${p.bloom}</p>${stats(p)}<p class="marginalia">${margins[p.id]}</p>
  <div class="actions">${btn('close', 'Back to the garden', 'primary')}${ready(s, p.chapter) ? btn('gate', icon('key') + 'Sea chest') : btn('journal', icon('book') + 'Journal')}</div></div>`
 }
 export function chest(s, ch, hint, error) {
-  const open = s.unlocked > ch,
-    can = ready(s, ch),
+  const can = ready(s, ch),
     code = s.locks[ch] ?? '000'
   return `${heading(chapterTag(ch), 'The sea chest')}
- <p>${open ? 'This lock is open.' : can ? chapters[ch].lock : 'Three flowers hold the key. Their measurements will appear here when they bloom.'}</p>
+ <p>${can ? chapters[ch].lock : 'Three flowers hold the key. Their measurements will appear here when they bloom.'}</p>
  <div class="records">${specimens(ch)
    .map(
      (p) =>
@@ -166,15 +166,9 @@ export function chest(s, ch, hint, error) {
    )
    .join('')}</div>
  ${
-   can && !open
+   can
      ? `<div class="tumblers">${[...code].map((n, i) => `<div>${btn('lock:' + i + ':1', '+')}<strong>${n}</strong>${btn('lock:' + i + ':-1', '−')}</div>`).join('')}</div>
  <div class="actions">${btn('unlock', icon('key') + 'Unlock', 'primary')}${btn('hint', hint ? 'Hide code' : 'Show code')}</div>${hint ? '<p>' + gateCode(ch) + '</p>' : ''}${error ? '<p class="error">' + error + '</p>' : ''}`
-     : open
-       ? btn(
-           ch === 5 ? 'end' : 'next:' + (ch + 1),
-           ch === 5 ? 'Read the last letter' : 'Visit ' + chapters[ch + 1].name,
-           'primary'
-         )
-       : btn('close', 'Keep exploring', 'primary')
+     : btn('close', 'Keep exploring', 'primary')
  }`
 }
