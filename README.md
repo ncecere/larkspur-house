@@ -1,5 +1,36 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+# Larkspur House
 
-# manor
+A first-person botanical mystery set on an English seaside estate. Follow Nell’s letters through six chapters, grow 18 fictional plants and discover the promise hidden in a sea chest. Six optional stained-glass puzzles unlock keepsakes. The game is designed for a leisurely evening, with no timers, penalties or sign-in.
 
-Created in [T3 Code](https://t3.codes).
+![Larkspur House and its garden](assets/larkspur.webp)
+
+## Play offline
+
+Download **Larkspur House.html** from the [latest release](https://github.com/ncecere/larkspur-house/releases/latest) and open it in a current browser with WebGL 2. All art, fonts, 3D models and music run locally. No server or internet connection is needed.
+
+Use WASD to walk, drag to look around, and select the gold diamonds to inspect things. You can also click the ground to walk, use the arrow keys to look and press E to interact. On touchscreens, use the movement buttons and drag to look. J opens the journal, M opens the map and Escape pauses. Find the golden seed packet in the Sun Court first.
+
+Progress autosaves in your current browser where storage is available. To move to a different computer, browser, web address or local file, use **Settings → Export save** first, then **Load file** at your destination. Clearing site data can erase local progress.
+
+## Develop
+
+Use Node 22.13 or newer and Chrome for the browser tests.
+
+```sh
+npm ci
+npm run dev
+```
+
+| Command | What it verifies or creates |
+| --- | --- |
+| `npm run check` | Lint, deterministic tests, optimized build and standalone packaging checks |
+| `npm run play` | First interaction and save recovery in an isolated Chrome profile |
+| `npm run play:all` | Automated run from title to ending including all 54 clues and six windows |
+| `npm run scenes` | Desktop and mobile screenshots for visual review |
+| `npm run gift` | Single-file game with embedded third-party notices |
+
+The checks follow the approach discussed by Lauren Tan and Matt Palmer in [their conversation about feedback loops](https://youtu.be/7_kbBlaCQ9k?t=1290), [property testing](https://youtu.be/7_kbBlaCQ9k?t=1944) and [short project instructions](https://youtu.be/7_kbBlaCQ9k?t=2365). An independent walkthrough exercises each control. Randomized tests check reversible moves, tile placements, hints and save recovery. The browser test uses known solutions, so it cannot measure human playtime or puzzle difficulty.
+
+## Credits
+
+Original game, story, puzzles, procedural geometry and synthesized score. [Art sources and prompts](assets/art.md) describe the title painting and botanical plates. The game uses Three.js and the Cormorant Garamond, Nunito Sans and Italianno fonts. The offline build includes their license notices.
